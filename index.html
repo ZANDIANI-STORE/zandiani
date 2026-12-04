@@ -214,6 +214,6 @@ $("#close").addEventListener("click",()=>{if(!$("#done").hidden)step("bag")});
    rest.textContent="\n"+o.gov+" — "+o.address+(o.note?"\nNote: "+o.note:"")+"\n"+String(o.order).split(" | ").join("\n")+"\n"+String(o.at).slice(0,16).replace("T"," ");
    d.append(t,body,a,rest);box.append(d);
   });
- }catch(_){st.textContent="Could not load orders. Check the script link."}
+ }catch(e){st.textContent="Could not load orders. Check the script link. [v3 · ..."+SHEET_URL.slice(-10)+" · "+(e&&e.message)+"]"}
 })();
 </script></body></html>
