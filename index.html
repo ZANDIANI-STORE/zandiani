@@ -177,7 +177,7 @@ $("#co").onsubmit=async e=>{
  let ok=false;
  const data={id,name:f.name,phone:f.phone,gov:f.gov,address:f.address,note:f.note||"",order:bag.map(x=>x.n+" ("+x.size+") "+x.p+" DT").join(" | "),total:total+" DT"};
  try{
-  if(SHEET_URL){await fetch(SHEET_URL,{method:"POST",mode:"no-cors",body:new URLSearchParams(data)});ok=true}
+  if(SHEET_URL){await new Promise(res=>{const fr=document.createElement("iframe");fr.name="sf"+Date.now();fr.style.display="none";const fm=document.createElement("form");fm.method="POST";fm.action=SHEET_URL;fm.target=fr.name;fm.style.display="none";Object.entries(data).forEach(([k,v])=>{const i=document.createElement("input");i.type="hidden";i.name=k;i.value=v;fm.appendChild(i)});document.body.append(fr,fm);fm.submit();setTimeout(res,3000)});ok=true}
   else{const r=await fetch("/",{method:"POST",headers:{"Content-Type":"application/x-www-form-urlencoded"},body:new URLSearchParams({"form-name":"orders",...data,order:msg}).toString()});ok=r.ok}
  }catch(_){}
  btn.disabled=false;btn.textContent="Confirm order";
@@ -200,7 +200,7 @@ $("#close").addEventListener("click",()=>{if(!$("#done").hidden)step("bag")});
  const st=document.createElement("p");st.className="sub";st.textContent="Loading…";
  box.append(h,st);document.body.insertBefore(box,document.querySelector("main"));
  try{
-  const j=await(await fetch(SHEET_URL+"?pw="+encodeURIComponent(pw))).json();
+  const j=await new Promise((res,rej)=>{const cb="cb"+Date.now();const sc=document.createElement("script");window[cb]=d=>{res(d);sc.remove();delete window[cb]};sc.onerror=()=>rej(new Error("script load failed"));sc.src=SHEET_URL+"?pw="+encodeURIComponent(pw)+"&callback="+cb;document.head.appendChild(sc);setTimeout(()=>rej(new Error("timeout")),15000)});
   if(j.error){st.textContent="Wrong password — كلمة السر غالطة";return}
   const rows=(j.rows||[]).slice().reverse();
   st.textContent=rows.length+" order(s)";
@@ -214,6 +214,6 @@ $("#close").addEventListener("click",()=>{if(!$("#done").hidden)step("bag")});
    rest.textContent="\n"+o.gov+" — "+o.address+(o.note?"\nNote: "+o.note:"")+"\n"+String(o.order).split(" | ").join("\n")+"\n"+String(o.at).slice(0,16).replace("T"," ");
    d.append(t,body,a,rest);box.append(d);
   });
- }catch(e){st.textContent="Could not load orders. Check the script link. [v3 · ..."+SHEET_URL.slice(-10)+" · "+(e&&e.message)+"]"}
+ }catch(e){st.textContent="Could not load orders. Check the script link. [v4 · ..."+SHEET_URL.slice(-10)+" · "+(e&&e.message)+"]"}
 })();
 </script></body></html>
